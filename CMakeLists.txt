@@ -38,6 +38,7 @@ if(BUILD_TESTING)
     tests/main.cc
     tests/vio_bridge/node.cc
     tests/vio_bridge/topic/behavior.cc
+    tests/vio_bridge/qos/profile.cc
     src/vio_bridge/node.cc
     src/vio_bridge/qos.cc
   )
