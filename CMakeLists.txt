@@ -37,6 +37,7 @@ if(BUILD_TESTING)
   ament_add_catch2(vio_bridge_tests
     tests/main.cc
     tests/vio_bridge/node.cc
+    tests/vio_bridge/topic/behavior.cc
     src/vio_bridge/node.cc
     src/vio_bridge/qos.cc
   )
