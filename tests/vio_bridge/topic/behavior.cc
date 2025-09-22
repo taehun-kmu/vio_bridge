@@ -14,15 +14,13 @@ TEST_CASE("ShouldRepublishOdometry", "[vio_bridge][topic]") {
   auto node = std::make_shared<vio_bridge::VioBridgeNode>();
 
   // Prepare a test publisher on the node's input topic
-  auto pub = node->create_publisher<Odometry>(
-    node->declare_parameter<std::string>("input_topic", std::string("/rtabmap/odom")),
-    rclcpp::QoS(10));
+  auto pub = node->create_publisher<Odometry>("/rtabmap/odom", rclcpp::QoS(10));
 
   // Prepare a test subscription on the node's output topic
   std::optional<Odometry> received;
   auto sub_node = std::make_shared<rclcpp::Node>("test_listener");
   auto sub = sub_node->create_subscription<Odometry>(
-    node->declare_parameter<std::string>("output_topic", std::string("/mavros/odometry/out")),
+    "/mavros/odometry/out",
     rclcpp::QoS(10),
     [&](const Odometry & msg){ received = msg; });
 
@@ -50,4 +48,3 @@ TEST_CASE("ShouldRepublishOdometry", "[vio_bridge][topic]") {
 
   rclcpp::shutdown();
 }
-
