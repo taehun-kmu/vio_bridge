@@ -29,7 +29,10 @@ inline constexpr int kDefaultDepth = 10;
 inline constexpr const char kDefaultReliability[] = "reliable";
 inline constexpr const char kDefaultDurability[] = "volatile";
 
+// Message field keys (optional helpers for clarity)
+inline constexpr const char kFieldFrameId[] = "frame_id";
+inline constexpr const char kFieldChildFrameId[] = "child_frame_id";
+
 }  // namespace vio_bridge::constants
 
 #endif  // VIO_BRIDGE__CONSTANTS_H_
-
