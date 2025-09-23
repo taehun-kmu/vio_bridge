@@ -20,6 +20,7 @@ add_executable(vio_bridge_node
   src/vio_bridge/node.cc
   src/vio_bridge/qos.cc
   src/vio_bridge/utils.cc
+  src/vio_bridge/introspection.cc
 )
 
 ament_target_dependencies(vio_bridge_node
