@@ -1,0 +1,39 @@
+name: ROS 2 CI
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        ros_distro: [ humble ]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run ROS 2 CI (colcon build + test)
+        uses: ros-tooling/action-ros-ci@v0.3
+        with:
+          package-name: |
+            vio_bridge
+          target-ros2-distro: ${{ matrix.ros_distro }}
+          # Use the repository itself as the workspace under test
+          vcs-repo-file-url: ''
+          colcon-defaults: |
+            {
+              "build": {
+                "cmake-args": ["-D", "CMAKE_BUILD_TYPE=RelWithDebInfo"],
+                "mixin": []
+              },
+              "test": {
+                "event-handlers": ["console_direct+", "console_package_list+", "console_cohesion+"]
+              }
+            }
+
