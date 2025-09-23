@@ -10,6 +10,7 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_components REQUIRED)
 find_package(nav_msgs REQUIRED)
+find_package(rosidl_typesupport_introspection_cpp REQUIRED)
 
 include_directories(include)
 
@@ -25,6 +26,7 @@ ament_target_dependencies(vio_bridge_node
   rclcpp
   rclcpp_components
   nav_msgs
+  rosidl_typesupport_introspection_cpp
 )
 
 install(TARGETS vio_bridge_node
@@ -47,14 +49,17 @@ if(BUILD_TESTING)
     tests/vio_bridge/qos/keep_all_smoke.cc
     tests/vio_bridge/parameter/validation.cc
     tests/vio_bridge/parameter/runtime_transition.cc
+    tests/vio_bridge/introspection/read_fields.cc
     src/vio_bridge/node.cc
     src/vio_bridge/qos.cc
     src/vio_bridge/utils.cc
+    src/vio_bridge/introspection.cc
   )
   ament_target_dependencies(vio_bridge_tests
     rclcpp
     rclcpp_components
     nav_msgs
+    rosidl_typesupport_introspection_cpp
   )
 endif()
 
