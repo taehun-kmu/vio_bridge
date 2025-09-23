@@ -120,9 +120,15 @@ namespace vio_bridge
     // Timestamp fix if requested and zero
     if (fill_header_stamp_if_zero_ && out_msg.header.stamp.sec == 0 && out_msg.header.stamp.nanosec == 0u) {
       const bool ros_clock = this->get_clock()->get_clock_type() == RCL_ROS_TIME;
-      // Simpler, more robust rule: if policy says to disable correction when using ROS time,
-      // never fill zero stamp under ROS time regardless of clock started state.
-      const bool forbid_correction = disable_stamp_correction_when_ros_time_zero_ && ros_clock;
+      bool ros_time_active = false;
+      if (ros_clock) {
+        try {
+          ros_time_active = this->get_clock()->ros_time_is_active();
+        } catch (const std::exception &) {
+          ros_time_active = true; // conservative
+        }
+      }
+      const bool forbid_correction = disable_stamp_correction_when_ros_time_zero_ && ros_clock && ros_time_active;
       if (!forbid_correction) {
         rclcpp::Time now = this->now();
         if (now.seconds() == 0 && now.nanoseconds() == 0) {
