@@ -22,9 +22,9 @@ bool try_read_string_field(const void* msg,
   if (!members) return false;
   for (uint32_t i = 0; i < members->member_count_; ++i) {
     const MessageMember& m = members->members_[i];
-    if (m.name_ == field_name && m.type_id_ == rosidl_typesupport_introspection_cpp::ROS_TYPE_STRING) {
-      const char* const* ptr = reinterpret_cast<const char* const*>(static_cast<const uint8_t*>(msg) + m.offset_);
-      if (ptr && *ptr) { out.assign(*ptr); return true; }
+    if (m.name_ == field_name) {
+      const auto* sptr = reinterpret_cast<const std::string*>(static_cast<const uint8_t*>(msg) + m.offset_);
+      if (sptr) { out = *sptr; return true; }
       return false;
     }
   }
@@ -32,4 +32,3 @@ bool try_read_string_field(const void* msg,
 }
 
 }  // namespace vio_bridge::introspection
-
