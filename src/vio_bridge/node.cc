@@ -2,6 +2,8 @@
 #include "vio_bridge/qos.h"
 #include "vio_bridge/constants.h"
 #include "vio_bridge/utils.h"
+#include "vio_bridge/introspection.h"
+#include <rosidl_typesupport_cpp/message_type_support.hpp>
 #include <cmath>
 
 namespace vio_bridge
