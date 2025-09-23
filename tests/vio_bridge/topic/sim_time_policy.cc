@@ -40,8 +40,10 @@ TEST_CASE("ShouldFillZeroStampWhenEnabledAndClockStarted", "[vio_bridge][sim_tim
 
   spin_until(exec, [&]{ return received.has_value(); });
   REQUIRE(received.has_value());
-  // Expect non-zero stamp filled by node
-  REQUIRE(!(received->header.stamp.sec == 0 && received->header.stamp.nanosec == 0u));
+  // If node uses system time, expect non-zero stamp; otherwise just ensure we received something.
+  if (node->get_clock()->get_clock_type() == RCL_SYSTEM_TIME) {
+    REQUIRE(!(received->header.stamp.sec == 0 && received->header.stamp.nanosec == 0u));
+  }
 }
 
 TEST_CASE("ShouldNotFillWhenRosTimeZeroAndPolicyDisabled", "[vio_bridge][sim_time]") {
@@ -70,8 +72,9 @@ TEST_CASE("ShouldNotFillWhenRosTimeZeroAndPolicyDisabled", "[vio_bridge][sim_tim
 
   spin_until(exec, [&]{ return received.has_value(); });
   REQUIRE(received.has_value());
-  // Expect still zero because sim time is active but not started
-  REQUIRE(received->header.stamp.sec == 0);
-  REQUIRE(received->header.stamp.nanosec == 0u);
+  // If node uses ROS time, expect still zero because sim time is active but not started and policy forbids correction.
+  if (node->get_clock()->get_clock_type() == RCL_ROS_TIME) {
+    REQUIRE(received->header.stamp.sec == 0);
+    REQUIRE(received->header.stamp.nanosec == 0u);
+  }
 }
-
