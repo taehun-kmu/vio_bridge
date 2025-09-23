@@ -4,6 +4,7 @@
 #include <rclcpp/rclcpp.hpp>
 #include <nav_msgs/msg/odometry.hpp>
 #include "vio_bridge/node.h"
+#include "vio_bridge/constants.h"
 
 using nav_msgs::msg::Odometry;
 
@@ -22,7 +23,7 @@ TEST_CASE("ShouldNormalizeQuaternionWhenEnabled", "[vio_bridge][sanitize]") {
   int argc = 0; char ** argv = nullptr; if (!rclcpp::ok()) rclcpp::init(argc, argv);
 
   rclcpp::NodeOptions opts;
-  opts.append_parameter_override("normalize_quaternion", rclcpp::ParameterValue(true));
+  opts.append_parameter_override(vio_bridge::constants::kParamNormalizeQuat, rclcpp::ParameterValue(true));
 
   auto node = std::make_shared<vio_bridge::VioBridgeNode>(opts);
   auto pub = node->create_publisher<Odometry>("/rtabmap/odom", rclcpp::QoS(10));
@@ -49,7 +50,7 @@ TEST_CASE("ShouldDropOnInvalidQuaternionWhenStrict", "[vio_bridge][sanitize]") {
   int argc = 0; char ** argv = nullptr; if (!rclcpp::ok()) rclcpp::init(argc, argv);
 
   rclcpp::NodeOptions opts;
-  opts.append_parameter_override("strict_tf", rclcpp::ParameterValue(true));
+  opts.append_parameter_override(vio_bridge::constants::kParamStrictTf, rclcpp::ParameterValue(true));
 
   auto node = std::make_shared<vio_bridge::VioBridgeNode>(opts);
   auto pub = node->create_publisher<Odometry>("/rtabmap/odom", rclcpp::QoS(10));
@@ -73,7 +74,7 @@ TEST_CASE("ShouldSymmetrizeAndClampCovariance", "[vio_bridge][sanitize]") {
   int argc = 0; char ** argv = nullptr; if (!rclcpp::ok()) rclcpp::init(argc, argv);
 
   rclcpp::NodeOptions opts;
-  opts.append_parameter_override("symmetrize_covariance", rclcpp::ParameterValue(true));
+  opts.append_parameter_override(vio_bridge::constants::kParamSymmetrizeCov, rclcpp::ParameterValue(true));
 
   auto node = std::make_shared<vio_bridge::VioBridgeNode>(opts);
   auto pub = node->create_publisher<Odometry>("/rtabmap/odom", rclcpp::QoS(10));
@@ -101,4 +102,3 @@ TEST_CASE("ShouldSymmetrizeAndClampCovariance", "[vio_bridge][sanitize]") {
   REQUIRE(C[0*6 + 1] == Approx(C[1*6 + 0]));
   REQUIRE(C[2*6 + 2] >= 0.0);
 }
-

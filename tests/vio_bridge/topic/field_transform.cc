@@ -4,6 +4,7 @@
 #include <rclcpp/rclcpp.hpp>
 #include <nav_msgs/msg/odometry.hpp>
 #include "vio_bridge/node.h"
+#include "vio_bridge/constants.h"
 
 using nav_msgs::msg::Odometry;
 
@@ -12,8 +13,8 @@ TEST_CASE("ShouldMapFrameIdsWhenForced", "[vio_bridge][topic]") {
   if (!rclcpp::ok()) rclcpp::init(argc, argv);
 
   rclcpp::NodeOptions opts;
-  opts.append_parameter_override("force_frame_id", rclcpp::ParameterValue(std::string("map")));
-  opts.append_parameter_override("force_child_frame_id", rclcpp::ParameterValue(std::string("base")));
+  opts.append_parameter_override(vio_bridge::constants::kParamForceFrameId, rclcpp::ParameterValue(std::string("map")));
+  opts.append_parameter_override(vio_bridge::constants::kParamForceChildFrameId, rclcpp::ParameterValue(std::string("base")));
 
   auto node = std::make_shared<vio_bridge::VioBridgeNode>(opts);
 
@@ -44,4 +45,3 @@ TEST_CASE("ShouldMapFrameIdsWhenForced", "[vio_bridge][topic]") {
 
   rclcpp::shutdown();
 }
-

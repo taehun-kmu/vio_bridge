@@ -3,6 +3,7 @@
 #include <rclcpp/rclcpp.hpp>
 #include <nav_msgs/msg/odometry.hpp>
 #include "vio_bridge/node.h"
+#include "vio_bridge/constants.h"
 
 using nav_msgs::msg::Odometry;
 
@@ -12,10 +13,10 @@ TEST_CASE("ShouldApplyRuntimeQosChanges", "[qos][runtime]") {
 
   // Change QoS parameters at runtime
   auto results = node->set_parameters({
-    rclcpp::Parameter("history", std::string("keep_last")),
-    rclcpp::Parameter("depth", 1),
-    rclcpp::Parameter("reliability", std::string("best_effort")),
-    rclcpp::Parameter("durability", std::string("volatile"))
+    rclcpp::Parameter(vio_bridge::constants::kParamHistory, std::string("keep_last")),
+    rclcpp::Parameter(vio_bridge::constants::kParamDepth, 1),
+    rclcpp::Parameter(vio_bridge::constants::kParamReliability, std::string("best_effort")),
+    rclcpp::Parameter(vio_bridge::constants::kParamDurability, std::string("volatile"))
   });
   for (const auto & res : results) REQUIRE(res.successful);
 

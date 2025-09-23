@@ -4,6 +4,7 @@
 #include <rclcpp/rclcpp.hpp>
 #include <nav_msgs/msg/odometry.hpp>
 #include "vio_bridge/node.h"
+#include "vio_bridge/constants.h"
 
 using nav_msgs::msg::Odometry;
 
@@ -23,7 +24,7 @@ TEST_CASE("ShouldFillZeroStampWhenEnabledAndClockStarted", "[vio_bridge][sim_tim
 
   // Node with fill_header_stamp_if_zero=true and using system time (started)
   rclcpp::NodeOptions opts;
-  opts.append_parameter_override("fill_header_stamp_if_zero", rclcpp::ParameterValue(true));
+  opts.append_parameter_override(vio_bridge::constants::kParamFillStampIfZero, rclcpp::ParameterValue(true));
   auto node = std::make_shared<vio_bridge::VioBridgeNode>(opts);
   // Ensure system time for this test to exercise filling path deterministically
   node->set_parameter(rclcpp::Parameter("use_sim_time", false));
@@ -53,8 +54,8 @@ TEST_CASE("ShouldNotFillWhenRosTimeZeroAndPolicyDisabled", "[vio_bridge][sim_tim
 
   // Node policy: disable correction when ROS time is zero
   rclcpp::NodeOptions opts;
-  opts.append_parameter_override("fill_header_stamp_if_zero", rclcpp::ParameterValue(true));
-  opts.append_parameter_override("disable_stamp_correction_when_ros_time_zero", rclcpp::ParameterValue(true));
+  opts.append_parameter_override(vio_bridge::constants::kParamFillStampIfZero, rclcpp::ParameterValue(true));
+  opts.append_parameter_override(vio_bridge::constants::kParamDisableStampWhenRosZero, rclcpp::ParameterValue(true));
   auto node = std::make_shared<vio_bridge::VioBridgeNode>(opts);
 
   // Switch node clock to ROS time and leave it unstarted (sim time active but no /clock)
