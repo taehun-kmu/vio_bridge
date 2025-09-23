@@ -43,7 +43,9 @@ if(BUILD_TESTING)
     tests/vio_bridge/topic/sim_time_policy.cc
     tests/vio_bridge/qos/profile.cc
     tests/vio_bridge/qos/runtime.cc
+    tests/vio_bridge/qos/keep_all_smoke.cc
     tests/vio_bridge/parameter/validation.cc
+    tests/vio_bridge/parameter/runtime_transition.cc
     src/vio_bridge/node.cc
     src/vio_bridge/qos.cc
   )
