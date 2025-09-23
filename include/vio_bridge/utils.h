@@ -1,4 +1,7 @@
-// Utilities for VIO bridge
+//
+// @file utils.h
+// @brief Utilities (timestamp policy and covariance helpers).
+//
 #ifndef VIO_BRIDGE__UTILS_H_
 #define VIO_BRIDGE__UTILS_H_
 
@@ -7,16 +10,24 @@
 
 namespace vio_bridge::utils {
 
-// Decide if zero-stamp correction should be suppressed under ROS time.
+/**
+ * @brief Decide if zero-stamp correction should be suppressed.
+ * @param clock Node clock
+ * @param disable_when_ros_time If true, disable correction under ROS time
+ */
 bool forbid_stamp_correction(const rclcpp::Clock & clock, bool disable_when_ros_time);
 
-// Get a non-zero time; fallback to system clock and a small constant if needed.
+/**
+ * @brief Get a non-zero timestamp.
+ * Attempts node's clock, then system clock, then a small constant.
+ */
 rclcpp::Time now_nonzero(const rclcpp::Node & node);
 
-// Symmetrize 6x6 covariance and clamp diagonal to non-negative.
+/**
+ * @brief Symmetrize 6x6 covariance and clamp diagonal to non-negative.
+ */
 void symmetrize_and_clamp(std::array<double, 36> & C);
 
 }  // namespace vio_bridge::utils
 
 #endif  // VIO_BRIDGE__UTILS_H_
-
