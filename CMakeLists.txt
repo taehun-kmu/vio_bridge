@@ -18,6 +18,7 @@ add_executable(vio_bridge_node
   src/main.cc
   src/vio_bridge/node.cc
   src/vio_bridge/qos.cc
+  src/vio_bridge/utils.cc
 )
 
 ament_target_dependencies(vio_bridge_node
@@ -48,6 +49,7 @@ if(BUILD_TESTING)
     tests/vio_bridge/parameter/runtime_transition.cc
     src/vio_bridge/node.cc
     src/vio_bridge/qos.cc
+    src/vio_bridge/utils.cc
   )
   ament_target_dependencies(vio_bridge_tests
     rclcpp

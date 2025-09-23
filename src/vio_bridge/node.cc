@@ -1,5 +1,7 @@
 #include "vio_bridge/node.h"
 #include "vio_bridge/qos.h"
+#include "vio_bridge/constants.h"
+#include "vio_bridge/utils.h"
 #include <cmath>
 
 namespace vio_bridge
@@ -7,16 +9,15 @@ namespace vio_bridge
   VioBridgeNode::VioBridgeNode(const rclcpp::NodeOptions & options)
   : Node("vio_bridge_node", options)
   {
-    input_topic_ = this->declare_parameter < std::string > (
-      "input_topic", std::string("/rtabmap/odom"));
-    output_topic_ = this->declare_parameter < std::string > (
-      "output_topic", std::string("/mavros/odometry/out"));
+    using namespace vio_bridge::constants;
+    input_topic_ = this->declare_parameter<std::string>(kParamInputTopic, std::string(kDefaultInputTopic));
+    output_topic_ = this->declare_parameter<std::string>(kParamOutputTopic, std::string(kDefaultOutputTopic));
 
     // New QoS selection parameters
-    const auto history = this->declare_parameter<std::string>("history", std::string("keep_last"));
-    const auto depth = this->declare_parameter<int>("depth", 10);
-    const auto reliability = this->declare_parameter<std::string>("reliability", std::string("reliable"));
-    const auto durability = this->declare_parameter<std::string>("durability", std::string("volatile"));
+    const auto history = this->declare_parameter<std::string>(kParamHistory, std::string(kDefaultHistory));
+    const auto depth = this->declare_parameter<int>(kParamDepth, kDefaultDepth);
+    const auto reliability = this->declare_parameter<std::string>(kParamReliability, std::string(kDefaultReliability));
+    const auto durability = this->declare_parameter<std::string>(kParamDurability, std::string(kDefaultDurability));
 
     if (input_topic_.empty()) {
       RCLCPP_ERROR(this->get_logger(), "Parameter 'input_topic' must be non-empty.");
@@ -28,15 +29,15 @@ namespace vio_bridge
     }
 
     // Optional field override parameters (empty means pass-through)
-    force_frame_id_ = this->declare_parameter<std::string>("force_frame_id", std::string(""));
-    force_child_frame_id_ = this->declare_parameter<std::string>("force_child_frame_id", std::string(""));
+    force_frame_id_ = this->declare_parameter<std::string>(kParamForceFrameId, std::string(""));
+    force_child_frame_id_ = this->declare_parameter<std::string>(kParamForceChildFrameId, std::string(""));
     // Sanitization/validation toggles
-    normalize_quaternion_ = this->declare_parameter<bool>("normalize_quaternion", false);
-    symmetrize_covariance_ = this->declare_parameter<bool>("symmetrize_covariance", false);
-    fill_header_stamp_if_zero_ = this->declare_parameter<bool>("fill_header_stamp_if_zero", false);
+    normalize_quaternion_ = this->declare_parameter<bool>(kParamNormalizeQuat, false);
+    symmetrize_covariance_ = this->declare_parameter<bool>(kParamSymmetrizeCov, false);
+    fill_header_stamp_if_zero_ = this->declare_parameter<bool>(kParamFillStampIfZero, false);
     disable_stamp_correction_when_ros_time_zero_ = this->declare_parameter<bool>(
-      "disable_stamp_correction_when_ros_time_zero", true);
-    strict_tf_ = this->declare_parameter<bool>("strict_tf", false);
+      kParamDisableStampWhenRosZero, true);
+    strict_tf_ = this->declare_parameter<bool>(kParamStrictTf, false);
 
     // Build QoS based on parameters (extracted utility)
     rclcpp::QoS qos = qos::build_qos(history, depth, reliability, durability);
@@ -60,32 +61,32 @@ namespace vio_bridge
     param_cb_ = this->add_on_set_parameters_callback(
       [this](const std::vector<rclcpp::Parameter> & params) {
         // Start with current values
-        auto history = this->get_parameter("history").as_string();
-        auto depth = static_cast<int>(this->get_parameter("depth").as_int());
-        auto reliability = this->get_parameter("reliability").as_string();
-        auto durability = this->get_parameter("durability").as_string();
-        auto force_frame_id = this->get_parameter("force_frame_id").as_string();
-        auto force_child_frame_id = this->get_parameter("force_child_frame_id").as_string();
-        auto normalize_quaternion = this->get_parameter("normalize_quaternion").as_bool();
-        auto symmetrize_covariance = this->get_parameter("symmetrize_covariance").as_bool();
-        auto fill_header_stamp_if_zero = this->get_parameter("fill_header_stamp_if_zero").as_bool();
-        auto strict_tf = this->get_parameter("strict_tf").as_bool();
+        auto history = this->get_parameter(constants::kParamHistory).as_string();
+        auto depth = static_cast<int>(this->get_parameter(constants::kParamDepth).as_int());
+        auto reliability = this->get_parameter(constants::kParamReliability).as_string();
+        auto durability = this->get_parameter(constants::kParamDurability).as_string();
+        auto force_frame_id = this->get_parameter(constants::kParamForceFrameId).as_string();
+        auto force_child_frame_id = this->get_parameter(constants::kParamForceChildFrameId).as_string();
+        auto normalize_quaternion = this->get_parameter(constants::kParamNormalizeQuat).as_bool();
+        auto symmetrize_covariance = this->get_parameter(constants::kParamSymmetrizeCov).as_bool();
+        auto fill_header_stamp_if_zero = this->get_parameter(constants::kParamFillStampIfZero).as_bool();
+        auto strict_tf = this->get_parameter(constants::kParamStrictTf).as_bool();
         auto disable_stamp_correction_when_ros_time_zero =
-          this->get_parameter("disable_stamp_correction_when_ros_time_zero").as_bool();
+          this->get_parameter(constants::kParamDisableStampWhenRosZero).as_bool();
 
         // Apply incoming updates
         for (const auto & p : params) {
-          if (p.get_name() == "history" && p.get_type() == rclcpp::PARAMETER_STRING) history = p.as_string();
-          if (p.get_name() == "depth" && p.get_type() == rclcpp::PARAMETER_INTEGER) depth = static_cast<int>(p.as_int());
-          if (p.get_name() == "reliability" && p.get_type() == rclcpp::PARAMETER_STRING) reliability = p.as_string();
-          if (p.get_name() == "durability" && p.get_type() == rclcpp::PARAMETER_STRING) durability = p.as_string();
-          if (p.get_name() == "force_frame_id" && p.get_type() == rclcpp::PARAMETER_STRING) force_frame_id = p.as_string();
-          if (p.get_name() == "force_child_frame_id" && p.get_type() == rclcpp::PARAMETER_STRING) force_child_frame_id = p.as_string();
-          if (p.get_name() == "normalize_quaternion" && p.get_type() == rclcpp::PARAMETER_BOOL) normalize_quaternion = p.as_bool();
-          if (p.get_name() == "symmetrize_covariance" && p.get_type() == rclcpp::PARAMETER_BOOL) symmetrize_covariance = p.as_bool();
-          if (p.get_name() == "fill_header_stamp_if_zero" && p.get_type() == rclcpp::PARAMETER_BOOL) fill_header_stamp_if_zero = p.as_bool();
-          if (p.get_name() == "strict_tf" && p.get_type() == rclcpp::PARAMETER_BOOL) strict_tf = p.as_bool();
-          if (p.get_name() == "disable_stamp_correction_when_ros_time_zero" && p.get_type() == rclcpp::PARAMETER_BOOL)
+          if (p.get_name() == constants::kParamHistory && p.get_type() == rclcpp::PARAMETER_STRING) history = p.as_string();
+          if (p.get_name() == constants::kParamDepth && p.get_type() == rclcpp::PARAMETER_INTEGER) depth = static_cast<int>(p.as_int());
+          if (p.get_name() == constants::kParamReliability && p.get_type() == rclcpp::PARAMETER_STRING) reliability = p.as_string();
+          if (p.get_name() == constants::kParamDurability && p.get_type() == rclcpp::PARAMETER_STRING) durability = p.as_string();
+          if (p.get_name() == constants::kParamForceFrameId && p.get_type() == rclcpp::PARAMETER_STRING) force_frame_id = p.as_string();
+          if (p.get_name() == constants::kParamForceChildFrameId && p.get_type() == rclcpp::PARAMETER_STRING) force_child_frame_id = p.as_string();
+          if (p.get_name() == constants::kParamNormalizeQuat && p.get_type() == rclcpp::PARAMETER_BOOL) normalize_quaternion = p.as_bool();
+          if (p.get_name() == constants::kParamSymmetrizeCov && p.get_type() == rclcpp::PARAMETER_BOOL) symmetrize_covariance = p.as_bool();
+          if (p.get_name() == constants::kParamFillStampIfZero && p.get_type() == rclcpp::PARAMETER_BOOL) fill_header_stamp_if_zero = p.as_bool();
+          if (p.get_name() == constants::kParamStrictTf && p.get_type() == rclcpp::PARAMETER_BOOL) strict_tf = p.as_bool();
+          if (p.get_name() == constants::kParamDisableStampWhenRosZero && p.get_type() == rclcpp::PARAMETER_BOOL)
             disable_stamp_correction_when_ros_time_zero = p.as_bool();
         }
 
@@ -119,17 +120,8 @@ namespace vio_bridge
     auto out_msg = nav_msgs::msg::Odometry(*msg);
     // Timestamp fix if requested and zero
     if (fill_header_stamp_if_zero_ && out_msg.header.stamp.sec == 0 && out_msg.header.stamp.nanosec == 0u) {
-      const bool ros_clock = this->get_clock()->get_clock_type() == RCL_ROS_TIME;
-      const bool forbid_correction = disable_stamp_correction_when_ros_time_zero_ && ros_clock;
-      if (!forbid_correction) {
-        rclcpp::Time now = this->now();
-        if (now.seconds() == 0 && now.nanoseconds() == 0) {
-          now = rclcpp::Clock(RCL_SYSTEM_TIME).now();
-        }
-        if (now.seconds() == 0 && now.nanoseconds() == 0) {
-          now = rclcpp::Time(1, 0, RCL_SYSTEM_TIME);
-        }
-        out_msg.header.stamp = now;
+      if (!utils::forbid_stamp_correction(*this->get_clock(), disable_stamp_correction_when_ros_time_zero_)) {
+        out_msg.header.stamp = utils::now_nonzero(*this);
       }
     }
     // Enforce frame ids if configured
@@ -155,25 +147,8 @@ namespace vio_bridge
     }
     // Covariance symmetrization/clamp diagonal (pose and twist)
     if (symmetrize_covariance_) {
-      auto symmetrize_and_clamp = [](std::array<double, 36> & C){
-        // Symmetrize C <- 0.5*(C + C^T)
-        for (int i = 0; i < 6; ++i) {
-          for (int j = i+1; j < 6; ++j) {
-            const double a = C[i*6 + j];
-            const double b = C[j*6 + i];
-            const double m = 0.5 * (a + b);
-            C[i*6 + j] = m;
-            C[j*6 + i] = m;
-          }
-        }
-        // Clamp diagonal to be non-negative (also fixes NaN)
-        for (int i = 0; i < 6; ++i) {
-          double & d = C[i*6 + i];
-          if (!(d >= 0.0)) d = 0.0;
-        }
-      };
-      symmetrize_and_clamp(out_msg.pose.covariance);
-      symmetrize_and_clamp(out_msg.twist.covariance);
+      utils::symmetrize_and_clamp(out_msg.pose.covariance);
+      utils::symmetrize_and_clamp(out_msg.twist.covariance);
     }
     publisher_->publish(out_msg);
   }
