@@ -40,6 +40,7 @@ if(BUILD_TESTING)
     tests/vio_bridge/topic/behavior.cc
     tests/vio_bridge/topic/field_transform.cc
     tests/vio_bridge/topic/sanitization.cc
+    tests/vio_bridge/topic/sim_time_policy.cc
     tests/vio_bridge/qos/profile.cc
     src/vio_bridge/node.cc
     src/vio_bridge/qos.cc
