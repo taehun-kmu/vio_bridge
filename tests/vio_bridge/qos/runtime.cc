@@ -20,11 +20,14 @@ TEST_CASE("ShouldApplyRuntimeQosChanges", "[qos][runtime]") {
   for (const auto & res : results) REQUIRE(res.successful);
 
   // Publish/subscribe round-trip still works after QoS change
-  auto pub = node->create_publisher<Odometry>("/rtabmap/odom", rclcpp::QoS(10));
+  // Match publisher QoS to node's subscription (best_effort, depth=1, volatile)
+  auto pub_qos = rclcpp::QoS(rclcpp::KeepLast(1)).best_effort().durability_volatile();
+  auto pub = node->create_publisher<Odometry>("/rtabmap/odom", pub_qos);
   std::optional<Odometry> received;
   auto sub_node = std::make_shared<rclcpp::Node>("test_qos_runtime");
+  // Match subscriber QoS to node's publisher QoS (best_effort, depth=1, volatile)
   auto sub = sub_node->create_subscription<Odometry>(
-    "/mavros/odometry/out", rclcpp::QoS(10),
+    "/mavros/odometry/out", pub_qos,
     [&](const Odometry & msg){ received = msg; });
 
   rclcpp::executors::SingleThreadedExecutor exec; exec.add_node(node); exec.add_node(sub_node);
@@ -38,4 +41,3 @@ TEST_CASE("ShouldApplyRuntimeQosChanges", "[qos][runtime]") {
   REQUIRE(received.has_value());
   rclcpp::shutdown();
 }
-
