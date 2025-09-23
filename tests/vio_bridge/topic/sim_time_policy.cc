@@ -25,6 +25,8 @@ TEST_CASE("ShouldFillZeroStampWhenEnabledAndClockStarted", "[vio_bridge][sim_tim
   rclcpp::NodeOptions opts;
   opts.append_parameter_override("fill_header_stamp_if_zero", rclcpp::ParameterValue(true));
   auto node = std::make_shared<vio_bridge::VioBridgeNode>(opts);
+  // Ensure system time for this test to exercise filling path deterministically
+  node->set_parameter(rclcpp::Parameter("use_sim_time", false));
 
   auto pub = node->create_publisher<Odometry>("/rtabmap/odom", rclcpp::QoS(10));
   std::optional<Odometry> received;
