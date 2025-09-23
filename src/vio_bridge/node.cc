@@ -124,11 +124,14 @@ namespace vio_bridge
       // never fill zero stamp under ROS time regardless of clock started state.
       const bool forbid_correction = disable_stamp_correction_when_ros_time_zero_ && ros_clock;
       if (!forbid_correction) {
-        auto now = this->now();
-        // As an extra guard, avoid writing zero stamps
-        if (!(now.seconds() == 0 && now.nanoseconds() == 0)) {
-          out_msg.header.stamp = now;
+        rclcpp::Time now = this->now();
+        if (now.seconds() == 0 && now.nanoseconds() == 0) {
+          now = rclcpp::Clock(RCL_SYSTEM_TIME).now();
         }
+        if (now.seconds() == 0 && now.nanoseconds() == 0) {
+          now = rclcpp::Time(1, 0, RCL_SYSTEM_TIME);
+        }
+        out_msg.header.stamp = now;
       }
     }
     // Enforce frame ids if configured
