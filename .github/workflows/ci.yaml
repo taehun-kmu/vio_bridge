@@ -18,14 +18,34 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup ROS (tooling + rosdep)
+        uses: ros-tooling/setup-ros@v0.7
+        with:
+          required-ros-distributions: ${{ matrix.ros_distro }}
+
+      - name: rosdep install (custom flags)
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          rosdep update
+          rosdep install --from-paths . \
+            --rosdistro ${{ matrix.ros_distro }} \
+            --as-root pip:false \
+            --reinstall -y || true
+
       - name: Run ROS 2 CI (colcon build + test)
-        uses: ros-tooling/action-ros-ci@v0.3
+        uses: ros-tooling/action-ros-ci@v0.4
         with:
           package-name: |
             vio_bridge
           target-ros2-distro: ${{ matrix.ros_distro }}
           # Use the repository itself as the workspace under test
           vcs-repo-file-url: ''
+          # rosdep already handled above; avoid double-install
+          skip-rosdep-install: true
+          # If you only want to verify keys without installing, use:
+          # rosdep-check: true
           colcon-defaults: |
             {
               "build": {
@@ -36,4 +56,3 @@ jobs:
                 "event-handlers": ["console_direct+", "console_package_list+", "console_cohesion+"]
               }
             }
-
