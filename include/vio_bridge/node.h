@@ -62,6 +62,7 @@ public:
     bool strict_tf_ {false};
     // Timestamp policy: when ROS time is enabled but unstarted (0), do not correct zero stamps
     bool disable_stamp_correction_when_ros_time_zero_ {true};
+    bool use_introspection_for_fields_ {false};
   };
 }  // namespace vio_bridge
 

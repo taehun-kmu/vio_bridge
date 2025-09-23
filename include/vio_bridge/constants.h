@@ -22,6 +22,7 @@ inline constexpr const char kParamSymmetrizeCov[] = "symmetrize_covariance";
 inline constexpr const char kParamFillStampIfZero[] = "fill_header_stamp_if_zero";
 inline constexpr const char kParamStrictTf[] = "strict_tf";
 inline constexpr const char kParamDisableStampWhenRosZero[] = "disable_stamp_correction_when_ros_time_zero";
+inline constexpr const char kParamUseIntrospectionForFields[] = "use_introspection_for_fields";
 
 // Parameter default values
 inline constexpr const char kDefaultHistory[] = "keep_last";

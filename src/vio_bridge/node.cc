@@ -38,6 +38,7 @@ namespace vio_bridge
     disable_stamp_correction_when_ros_time_zero_ = this->declare_parameter<bool>(
       kParamDisableStampWhenRosZero, true);
     strict_tf_ = this->declare_parameter<bool>(kParamStrictTf, false);
+    use_introspection_for_fields_ = this->declare_parameter<bool>(constants::kParamUseIntrospectionForFields, false);
 
     // Build QoS based on parameters (extracted utility)
     rclcpp::QoS qos = qos::build_qos(history, depth, reliability, durability);
@@ -71,6 +72,7 @@ namespace vio_bridge
         auto symmetrize_covariance = this->get_parameter(constants::kParamSymmetrizeCov).as_bool();
         auto fill_header_stamp_if_zero = this->get_parameter(constants::kParamFillStampIfZero).as_bool();
         auto strict_tf = this->get_parameter(constants::kParamStrictTf).as_bool();
+        auto use_introspection_for_fields = this->get_parameter(constants::kParamUseIntrospectionForFields).as_bool();
         auto disable_stamp_correction_when_ros_time_zero =
           this->get_parameter(constants::kParamDisableStampWhenRosZero).as_bool();
 
@@ -106,6 +108,7 @@ namespace vio_bridge
           fill_header_stamp_if_zero_ = fill_header_stamp_if_zero;
           strict_tf_ = strict_tf;
           disable_stamp_correction_when_ros_time_zero_ = disable_stamp_correction_when_ros_time_zero;
+          use_introspection_for_fields_ = use_introspection_for_fields;
           result.successful = true;
         } catch (const std::exception & e) {
           result.successful = false;
@@ -118,6 +121,18 @@ namespace vio_bridge
   void VioBridgeNode::vio_callback(const nav_msgs::msg::Odometry::SharedPtr msg)
   {
     auto out_msg = nav_msgs::msg::Odometry(*msg);
+    // Optional: read frame ids via introspection (no-op if unsupported)
+    if (use_introspection_for_fields_) {
+      using vio_bridge::introspection::try_read_string_field;
+      const rosidl_message_type_support_t * ts = rosidl_typesupport_cpp::get_message_type_support_handle<nav_msgs::msg::Odometry>();
+      std::string frame, child;
+      if (try_read_string_field(msg.get(), ts, constants::kFieldFrameId, frame)) {
+        out_msg.header.frame_id = frame;
+      }
+      if (try_read_string_field(msg.get(), ts, constants::kFieldChildFrameId, child)) {
+        out_msg.child_frame_id = child;
+      }
+    }
     // Timestamp fix if requested and zero
     if (fill_header_stamp_if_zero_ && out_msg.header.stamp.sec == 0 && out_msg.header.stamp.nanosec == 0u) {
       if (!utils::forbid_stamp_correction(*this->get_clock(), disable_stamp_correction_when_ros_time_zero_)) {
